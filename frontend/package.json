@@ -1,0 +1,2 @@
+{"name":"frontend","private":true,"scripts":{"dev":"next dev -p 3000","build":"next build","start":"next start -p 3000"},
+"dependencies":{"gsap":"^3.13.0","react-icons":"^5.4.0","next":"^15.5.9","react":"^19.1.2","react-dom":"^19.1.2"}}
