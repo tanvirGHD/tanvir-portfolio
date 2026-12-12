@@ -10,6 +10,11 @@ async function db() {
 }
 export async function col() {
   const d = await db(), c = d.collection('items');
+  // Remove the old role label from existing profile data.
+  await c.updateMany(
+    { type: 'profile', 'data.role': /^Team Lead,\s*/i },
+    { $set: { 'data.role': 'Web Development' } }
+  );
   // seed only once, so deleted items never come back
   try { await d.collection('meta').insertOne({ _id: 'seeded' });
     await c.insertMany(TYPES.flatMap(type => seed[type].map((data, order) => ({ type, data: { ...data, order: String(order + 1) } }))));

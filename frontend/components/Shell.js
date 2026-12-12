@@ -42,7 +42,23 @@ export default function Shell({ me, children }) {
     });
 
     const spies = NAV.map(([id]) => ScrollTrigger.create({ trigger: '#' + id, start: 'top 45%', end: 'bottom 45%', onToggle: s => s.isActive && setActive(id) }));
-    return () => { spies.forEach(s => s.kill()); mm.revert(); ScrollTrigger.getAll().forEach(t => t.kill()); clearInterval(clockTimer); clearInterval(lifecycleTimer); };
+    const heroScrollLinks = [
+      ...Array.from(document.querySelectorAll('.introduce-pill')).map(el => [el, 'home']),
+      ...Array.from(document.querySelectorAll('.project-scroll')).map(el => [el, 'projects'])
+    ];
+    const heroLinkHandlers = heroScrollLinks.map(([el, id]) => {
+      const handler = event => {
+        event.preventDefault();
+        if (smoother.current) smoother.current.scrollTo('#' + id, true, 'top top');
+        else document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      el.addEventListener('click', handler);
+      return [el, handler];
+    });
+    return () => {
+      heroLinkHandlers.forEach(([el, handler]) => el.removeEventListener('click', handler));
+      spies.forEach(s => s.kill()); mm.revert(); ScrollTrigger.getAll().forEach(t => t.kill()); clearInterval(clockTimer);
+    };
   }, []);
 
   useEffect(() => {

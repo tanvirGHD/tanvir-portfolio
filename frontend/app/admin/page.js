@@ -4,13 +4,13 @@ import { saveLocalImage, readLocalImage } from '@/lib/localImages';
 import {
   FiBriefcase, FiCode, FiFolder, FiBookOpen, FiHome,
   FiLayers, FiLogOut, FiMail, FiPlus, FiSettings, FiTrash2,
-  FiUser, FiEdit3, FiCheck, FiX
+  FiUser, FiEdit3, FiCheck, FiX, FiUpload, FiFileText, FiLink
 } from 'react-icons/fi';
 
 const F = {
   profile: ['name','role','headline','intro','location','phone','email','github','linkedin','facebook','photo','resume'],
   skills: ['name','group','order'],
-  projects: ['title','category','description','tags','image','link','order'],
+  projects: ['title','category','description','tags','image','link','github','frontend','backend','live','order'],
   experience: ['title','company','period','description','order'],
   education: ['title','company','period','description','order'],
   services: ['title','description','order'],
@@ -126,6 +126,45 @@ export default function Admin() {
     }
   }
 
+  async function uploadResume(file) {
+    if (!file) return;
+    if (file.type !== 'application/pdf') {
+      setNote('Please choose a PDF resume file.');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setNote('Please choose a PDF smaller than 10 MB.');
+      return;
+    }
+    try {
+      setLoading(true);
+      const form = new FormData();
+      form.append('resume', file);
+      const r = await fetch('/api/upload', { method: 'POST', body: form });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.error || 'Resume upload failed.');
+      setEdit(current => ({ ...current, resume: data.url }));
+      setNote('PDF uploaded. Save changes to publish the resume.');
+    } catch (error) {
+      setNote(error.message || 'Resume upload failed.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function removeResumePdf() {
+    try {
+      setLoading(true);
+      await fetch('/api/upload', { method: 'DELETE' });
+      setEdit(current => ({ ...current, resume: '' }));
+      setNote('Uploaded PDF removed. Save changes to update the portfolio.');
+    } catch (error) {
+      setNote(error.message || 'Could not remove the uploaded PDF.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <main className="admin-shell">
       <aside className="admin-sidebar">
@@ -156,10 +195,30 @@ export default function Admin() {
                 const category = field === 'category';
                 const order = field === 'order';
                 const imageField = field === 'photo' || field === 'image';
+                const resumeField = field === 'resume';
                 const previewId = edit.id || edit.title || edit.name || 'new';
                 const localPreview = imageField ? readLocalImage(type, previewId, field) : '';
-                return <label key={field} className={(textarea || imageField) ? 'wide' : ''}><span>{field.replace(/_/g,' ')}</span>
-                  {imageField ? (
+                return <label key={field} className={(textarea || imageField || resumeField) ? 'wide' : ''}><span>{field.replace(/_/g,' ')}</span>
+                  {resumeField ? (
+                    <div className="admin-resume-field">
+                      <div className="admin-resume-options">
+                        <div className="admin-file-option">
+                          <FiUpload />
+                          <span><b>Upload PDF</b><small>Choose a resume PDF (max 10 MB)</small></span>
+                          <input type="file" accept="application/pdf,.pdf" onChange={e => uploadResume(e.target.files?.[0])} />
+                        </div>
+                        <div className="admin-link-option">
+                          <FiLink />
+                          <span><b>Resume link</b><small>Paste a PDF or hosted resume URL</small></span>
+                          <input type="url" placeholder="https://example.com/resume.pdf" value={edit.resume?.startsWith('/uploads/') ? '' : edit.resume || ''} onChange={e => setEdit({ ...edit, resume: e.target.value })} />
+                        </div>
+                      </div>
+                      {edit.resume && <div className="admin-resume-preview">
+                        <a href={edit.resume} target="_blank" rel="noreferrer"><FiFileText /> Open current resume</a>
+                        {edit.resume.startsWith('/uploads/') && <button type="button" className="admin-icon-button danger" onClick={removeResumePdf} aria-label="Remove uploaded resume"><FiTrash2 /></button>}
+                      </div>}
+                    </div>
+                  ) : imageField ? (
                     <div className="admin-image-field">
                       {(localPreview || edit[field]) && <div className="admin-image-preview"><img src={localPreview || edit[field]} alt="Image preview" /></div>}
                       <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={e => uploadImage(field, e.target.files?.[0])} />
@@ -172,7 +231,7 @@ export default function Admin() {
                   ) : textarea ? (
                     <textarea rows="5" value={edit[field] || ''} onChange={e => setEdit({ ...edit, [field]: e.target.value })} />
                   ) : (
-                    <input type={order ? 'number' : field.includes('email') ? 'email' : 'text'} value={edit[field] || ''} onChange={e => setEdit({ ...edit, [field]: e.target.value })} />
+                    <input type={order ? 'number' : field.includes('email') ? 'email' : ['link','github','frontend','backend','live'].includes(field) ? 'url' : 'text'} value={edit[field] || ''} onChange={e => setEdit({ ...edit, [field]: e.target.value })} />
                   )}
                 </label>;
               })}

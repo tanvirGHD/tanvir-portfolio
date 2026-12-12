@@ -4,6 +4,7 @@ import { Timeline, Services } from '@/components/Lists';
 import { Contact } from '@/components/ContactForm';
 import { getContent } from '@/lib/content';
 import LocalImage from '@/components/LocalImage';
+import { FiArrowDown, FiHome } from 'react-icons/fi';
 export const dynamic = 'force-dynamic';
 
 export default async function Page() {
@@ -12,11 +13,19 @@ export default async function Page() {
   const count = c => d.projects.filter(p => p.category === c).length;
   return <Shell me={me}>
     <section id="home"><div className="intro reveal">
+      <a className="introduce-pill" href="#home" aria-label="Go to introduction"><FiHome /><span>Introduce</span></a>
       <p className="section-kicker">Available for freelance work</p>
       <h1>Hello, I’m <em>{me.name}</em>. {me.headline}</h1>
       <p>{me.intro}</p>
       <p className="actions"><a className="btn" href="#projects">See my work</a>{me.resume && <a className="btn ghost" href={me.resume}>Download resume</a>}</p>
       <div className="stats">{[[count('Shopify'), 'Shopify stores'], [count('Squarespace'), 'Squarespace sites'], [count('Full-Stack'), 'Full-stack apps']].map(([n, t]) => <div key={t}><b>{n}+</b><span>{t}</span></div>)}</div>
+      <a className="project-scroll" href="#projects" aria-label="Scroll to my projects">
+        <svg className="project-scroll-text" viewBox="0 0 160 160" aria-hidden="true">
+          <defs><path id="projectTextPath" d="M80,80 m-58,0 a58,58 0 1,1 116,0 a58,58 0 1,1 -116,0" /></defs>
+          <text><textPath href="#projectTextPath" startOffset="5%">MY PROJECTS • MY PROJECTS •</textPath></text>
+        </svg>
+        <FiArrowDown className="project-scroll-arrow" />
+      </a>
     </div></section>
     <section id="about"><div className="reveal"><p className="section-kicker">About</p><h2>Designed with purpose,<br />built for real people.</h2><p className="big">{me.intro}</p></div></section>
     <section id="resume">

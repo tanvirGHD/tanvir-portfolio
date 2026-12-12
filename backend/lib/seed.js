@@ -1,7 +1,7 @@
 const rows = (keys, list) => list.map(r => Object.fromEntries(r.split('|').map((v,i)=>[keys[i],v])));
 export const seed = {
  profile: rows(['name','role','headline','intro','location','phone','email','github','linkedin','facebook','photo','resume'],
-  ['Md. Tanvir Ahammad|Team Lead, Web Development|I build storefronts and full-stack products.|MERN apps, Shopify stores and Squarespace websites with clean design and fast, smooth customer journeys.|Dhaka, Bangladesh|+8801744202105|tanvirahammad429@gmail.com||||/photo.png|']),
+  ['Md. Tanvir Ahammad|Web Development|I build storefronts and full-stack products.|MERN apps, Shopify stores and Squarespace websites with clean design and fast, smooth customer journeys.|Dhaka, Bangladesh|+8801744202105|tanvirahammad429@gmail.com||||/photo.png|']),
  skills: [
   ...['HTML5','CSS3','JavaScript','TypeScript','React.js','Next.js','Node.js','Express.js','NestJS','MongoDB','REST APIs','JWT & OAuth','Git & GitHub'].map(name=>({name,group:'MERN / Full-Stack'})),
   ...['Shopify Development','Shopify 2.0','Liquid','Custom Theme Development','Sections & Blocks','Shopify APIs','Payment Integration'].map(name=>({name,group:'Shopify'})),
@@ -20,7 +20,7 @@ export const seed = {
   'Car Rent Project|Full-Stack|Explore and compare car models and their specifications.|React, Express.js, MongoDB',
   'Chill Gamer Website|Full-Stack|Explore gaming reviews.|React, Firebase']),
  experience: rows(['title','company','period','description'],[
-  'Team Lead, Web Development|Softvence IT Ltd.|May 2025 - Present|Leading Shopify and Squarespace projects, reviewing code and troubleshooting.',
+  'Softvence IT Ltd.|May 2025 - Present|Leading Shopify and Squarespace projects, reviewing code and troubleshooting.',
   'Web Developer Intern|SoftAnglez|March 2025 - July 2025|Full-stack work with React, Express, TypeScript, Tailwind CSS and NestJS.']),
  education: rows(['title','company','period'],['B.Sc. in Computer Science and Engineering|Dhaka International University|2023 - Present','Complete Web Development Course|Programming Hero|2024 - Present','Higher Secondary Education|Panchkandi Degree College|2020 - 2022']),
  services: rows(['title','description'],['Web Development|Fast, accessible and responsive websites.','UI/UX Design|Clear, consistent interfaces on desktop and mobile.','Landing Pages|Conversion-focused product and marketing pages.']),
