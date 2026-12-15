@@ -4,6 +4,7 @@ import { Timeline, Services } from '@/components/Lists';
 import { Contact } from '@/components/ContactForm';
 import { getContent } from '@/lib/content';
 import LocalImage from '@/components/LocalImage';
+import courseCertificate from '@/assets/ph-main-course-BaGJNvzk.png';
 import { FiArrowDown, FiHome } from 'react-icons/fi';
 export const dynamic = 'force-dynamic';
 
@@ -11,6 +12,15 @@ export default async function Page() {
   const d = await getContent();
   const me = d.profile[0] || {};
   const count = c => d.projects.filter(p => p.category === c).length;
+  const educationRank = item => {
+    const level = (item.level || '').toLowerCase();
+    const text = `${item.title || ''} ${item.company || ''}`.toLowerCase();
+    if (level === 'course' || /course|certificate|bootcamp|training|programming hero/.test(text)) return 0;
+    if (level === 'college' || /college|higher secondary|hsc|school/.test(text)) return 1;
+    if (level === 'university' || /university|b\.sc|bachelor|master|degree/.test(text)) return 2;
+    return 1;
+  };
+  const education = [...d.education].sort((a, b) => educationRank(a) - educationRank(b) || (+a.order || 0) - (+b.order || 0));
   return <Shell me={me}>
     <section id="home"><div className="intro reveal">
       <a className="introduce-pill" href="#home" aria-label="Go to introduction"><FiHome /><span>Introduce</span></a>
@@ -27,12 +37,13 @@ export default async function Page() {
         <FiArrowDown className="project-scroll-arrow" />
       </a>
     </div></section>
-    <section id="about"><div className="reveal"><p className="section-kicker">About</p><h2>Designed with purpose,<br />built for real people.</h2><p className="big">{me.intro}</p></div></section>
+    <section id="about"><div className="reveal"><p className="section-kicker">About</p><h2>Designed with purpose,<br />built for real people.</h2><p className="big about-copy">{me.about || me.intro}</p></div></section>
     <section id="resume">
       <div className="reveal"><p className="section-kicker">Journey</p><h2>Experience & education</h2></div>
       <div className="resume-group reveal"><h3>Experience</h3><Timeline items={d.experience} /></div>
-      <div className="resume-group reveal"><h3>Education</h3><Timeline items={d.education} /></div>
-      {d.achievements.map(a => <div key={a.id} className="achievement-card reveal"><span className="achievement-mark">✓</span><div><LocalImage type="achievements" id={a.id} title={a.title} src={a.image} alt={a.title} /><h3>{a.title}</h3><p>{a.description}</p></div></div>)}
+      <div className="resume-group reveal"><h3>Education</h3><Timeline items={education} /></div>
+      {d.extracurricular?.length > 0 && <div className="resume-group reveal"><h3>Extra-curricular activities</h3><Timeline items={d.extracurricular} /></div>}
+      {d.achievements.map(a => <article key={a.id} className="achievement-card reveal"><div className="achievement-certificate"><LocalImage type="achievements" id={a.id} title={a.title} src={a.image || (a.title?.toLowerCase().includes('complete web development course') ? courseCertificate.src : '')} alt={a.title} /></div><div className="achievement-copy"><span className="achievement-eyebrow">Achievement</span><h3>{a.title}</h3><p>{a.description}</p></div></article>)}
     </section>
     <section id="services"><div className="reveal"><p className="section-kicker">Expertise</p><h2>What I do</h2><Services items={d.services} /></div></section>
     <section id="skills"><div className="reveal"><p className="section-kicker">Toolkit</p><h2>Skills & tools</h2><Filter items={d.skills} field="group" kind="skills" /></div></section>

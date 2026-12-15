@@ -22,7 +22,12 @@ export const seed = {
  experience: rows(['title','company','period','description'],[
   'Softvence IT Ltd.|May 2025 - Present|Leading Shopify and Squarespace projects, reviewing code and troubleshooting.',
   'Web Developer Intern|SoftAnglez|March 2025 - July 2025|Full-stack work with React, Express, TypeScript, Tailwind CSS and NestJS.']),
- education: rows(['title','company','period'],['B.Sc. in Computer Science and Engineering|Dhaka International University|2023 - Present','Complete Web Development Course|Programming Hero|2024 - Present','Higher Secondary Education|Panchkandi Degree College|2020 - 2022']),
+ education: rows(['title','company','period','level'],['Complete Web Development Course|Programming Hero|2024 - Present|Course','Higher Secondary Education|Panchkandi Degree College|2020 - 2022|College','B.Sc. in Computer Science and Engineering|Dhaka International University|2023 - Present|University']),
+ extracurricular: rows(['title','organization'],[
+  'Executive Member|DIU Computer Programming Club',
+  'Executive Member|Dhaka International University BASIS Students’ Forum Chapter',
+  'Executive Member|DIU Team at Youth Skill Development Institute Trust'
+ ]),
  services: rows(['title','description'],['Web Development|Fast, accessible and responsive websites.','UI/UX Design|Clear, consistent interfaces on desktop and mobile.','Landing Pages|Conversion-focused product and marketing pages.']),
- achievements: rows(['title','description','image'],['Complete Web Development Course|7 months of focused learning and execution with Programming Hero.|'])
+ achievements: rows(['title','description','image'],['Complete Web Development Course|7 months of focused learning and execution.\n\nThis achievement reflects dedication through daily practice, continuous debugging, and persistence across difficult phases. It strengthened my practical development workflow and confidence as a frontend developer.\n\nThe journey sharpened my technical and problem-solving skills, and continues to shape how I build better products.|'])
 };

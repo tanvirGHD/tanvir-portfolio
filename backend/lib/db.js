@@ -19,5 +19,19 @@ export async function col() {
   try { await d.collection('meta').insertOne({ _id: 'seeded' });
     await c.insertMany(TYPES.flatMap(type => seed[type].map((data, order) => ({ type, data: { ...data, order: String(order + 1) } }))));
   } catch (e) { if (e.code !== 11000) throw e; }
+  const meta = d.collection('meta');
+  if (!(await meta.findOne({ _id: 'extracurricular-v1' }))) {
+    if (await c.countDocuments({ type: 'extracurricular' }) === 0) {
+      await c.insertMany(seed.extracurricular.map((data, order) => ({ type: 'extracurricular', data: { ...data, order: String(order + 1) } })));
+    }
+    await meta.updateOne({ _id: 'extracurricular-v1' }, { $setOnInsert: { _id: 'extracurricular-v1' } }, { upsert: true });
+  }
+  if (!(await meta.findOne({ _id: 'achievement-copy-v1' }))) {
+    await c.updateOne(
+      { type: 'achievements', 'data.title': 'Complete Web Development Course', 'data.description': '7 months of focused learning and execution with Programming Hero.' },
+      { $set: { 'data.description': '7 months of focused learning and execution.\n\nThis achievement reflects dedication through daily practice, continuous debugging, and persistence across difficult phases. It strengthened my practical development workflow and confidence as a frontend developer.\n\nThe journey sharpened my technical and problem-solving skills, and continues to shape how I build better products.' } }
+    );
+    await meta.updateOne({ _id: 'achievement-copy-v1' }, { $setOnInsert: { _id: 'achievement-copy-v1' } }, { upsert: true });
+  }
   return c;
 }

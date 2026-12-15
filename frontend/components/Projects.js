@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { FiArrowUpRight, FiCode, FiGlobe, FiLayers, FiX, FiEye } from 'react-icons/fi';
 import { FaGithub } from 'react-icons/fa6';
 import { readLocalImage } from '@/lib/localImages';
@@ -32,10 +33,14 @@ export function Projects({ items }) {
 
   return <>
     <div className="grid">{items.map(p => {
-      const src = images[p.id] || p.image;
+      const storedSrc = p.image && !p.image.startsWith('/local-upload') ? p.image : '';
+      const src = storedSrc || images[p.id] || images[p.title];
       const liveUrl = p.live || p.link;
       return <article key={p.id} className="card project-card">
-        <div className="shot">{src ? <img src={src} alt={p.title + ' website'} loading="lazy" /> : <span>{p.title?.slice(0, 1)}</span>}</div>
+        <div className="shot">
+          <div className="project-image-placeholder"><FiLayers /><span>PROJECT PREVIEW</span><b>{p.title}</b></div>
+          {src && <img src={src} alt={p.title + ' website'} loading="lazy" onError={event => { event.currentTarget.remove(); }} />}
+        </div>
         <div className="project-card-body">
           <h3>{p.title}</h3>
           <p className="project-card-description">{p.description}</p>
@@ -48,8 +53,9 @@ export function Projects({ items }) {
       </article>;
     })}</div>
 
-    {active && (() => {
-      const src = images[active.id] || active.image;
+    {active && typeof document !== 'undefined' && createPortal((() => {
+      const storedSrc = active.image && !active.image.startsWith('/local-upload') ? active.image : '';
+      const src = storedSrc || images[active.id] || images[active.title];
       const liveUrl = active.live || active.link;
       const links = [
         ['Live link', liveUrl, FiGlobe],
@@ -60,7 +66,10 @@ export function Projects({ items }) {
       return <div className="project-modal-backdrop" role="presentation" onMouseDown={event => event.target === event.currentTarget && setActive(null)}>
         <div className="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
           <button type="button" className="project-modal-close" onClick={() => setActive(null)} aria-label="Close project details"><FiX /></button>
-          <div className="project-modal-image">{src ? <img src={src} alt={active.title + ' preview'} /> : <span>{active.title?.slice(0, 1)}</span>}</div>
+          <div className="project-modal-image">
+            <div className="project-image-placeholder"><FiLayers /><span>PROJECT PREVIEW</span><b>{active.title}</b></div>
+            {src && <img src={src} alt={active.title + ' preview'} onError={event => { event.currentTarget.remove(); }} />}
+          </div>
           <div className="project-modal-content">
             <small>{active.category}</small>
             <h2 id="project-modal-title">{active.title}</h2>
@@ -70,6 +79,6 @@ export function Projects({ items }) {
           </div>
         </div>
       </div>;
-    })()}
+    })(), document.body)}
   </>;
 }

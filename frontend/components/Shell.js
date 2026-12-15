@@ -21,7 +21,8 @@ export default function Shell({ me, children }) {
 
   useEffect(() => {
     setDark(document.documentElement.dataset.theme !== 'light');
-    const localPhoto = readLocalImage('profile', me.id, 'photo') || readLocalImage('profile', me.name, 'photo');
+    const savedPhoto = typeof me.photo === 'string' && (/^https:\/\//i.test(me.photo) || me.photo.startsWith('/uploads/'));
+    const localPhoto = savedPhoto ? '' : readLocalImage('profile', me.id, 'photo') || readLocalImage('profile', me.name, 'photo');
     if (localPhoto) setProfilePhoto(localPhoto);
     const updateClock = () => setClock(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()));
     updateClock();
@@ -81,7 +82,8 @@ export default function Shell({ me, children }) {
   const social = [['github', FaGithub], ['linkedin', FaLinkedinIn], ['facebook', FaFacebookF]].map(([k, I]) => me[k]
     ? <a key={k} href={me[k]} aria-label={k} target="_blank" rel="noreferrer"><I /></a>
     : <span key={k} className="social-placeholder" aria-label={k} title={k}><I /></span>);
-  const photoSrc = profilePhoto || (typeof me.photo === 'string' && /^https:\/\//i.test(me.photo) ? me.photo : tanvirPhoto);
+  const uploadedPhoto = typeof me.photo === 'string' && (/^https:\/\//i.test(me.photo) || me.photo.startsWith('/uploads/'));
+  const photoSrc = uploadedPhoto ? me.photo : profilePhoto || tanvirPhoto;
 
   const lifecycle = [
     { label: 'Plan', code: 'plan(requirements)', output: '✓ scope ready' },
@@ -99,7 +101,7 @@ export default function Shell({ me, children }) {
       <p className="mail">{me.email}<br />{me.location}</p>
       <div className="social">{social}</div>
       <div className="profile-status" aria-label="Live coding panel">
-        <div className="status-time"><div><small>Dhaka, Bangladesh</small><span>Local time</span></div><b>{clock}</b></div>
+        <div className="status-time"><div><small>{me.location || 'Dhaka, Bangladesh'}</small><span>Local time</span></div><b>{clock}</b></div>
         <button type="button" className={'status-toggle ' + (available ? 'is-available' : 'is-busy')} onClick={() => setAvailable(value => !value)}>
           <span className="status-orb" />
           <span><small>{available ? 'Available for work' : 'Currently focused'}</small><b>{available ? 'Let’s build something' : 'Replying soon'}</b></span>

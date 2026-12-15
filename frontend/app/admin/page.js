@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { saveLocalImage, readLocalImage } from '@/lib/localImages';
+import { readLocalImage } from '@/lib/localImages';
 import {
   FiBriefcase, FiCode, FiFolder, FiBookOpen, FiHome,
   FiLayers, FiLogOut, FiMail, FiPlus, FiSettings, FiTrash2,
@@ -8,11 +8,12 @@ import {
 } from 'react-icons/fi';
 
 const F = {
-  profile: ['name','role','headline','intro','location','phone','email','github','linkedin','facebook','photo','resume'],
+  profile: ['name','role','headline','intro','about','location','phone','email','github','linkedin','facebook','photo','resume'],
   skills: ['name','group','order'],
   projects: ['title','category','description','tags','image','link','github','frontend','backend','live','order'],
   experience: ['title','company','period','description','order'],
-  education: ['title','company','period','description','order'],
+  education: ['title','company','period','description','level','order'],
+  extracurricular: ['title','organization','period','description','order'],
   services: ['title','description','order'],
   achievements: ['title','description','image','order'],
   messages: ['name','email','message']
@@ -20,7 +21,7 @@ const F = {
 
 const META = {
   profile: ['Profile', FiUser], skills: ['Skills', FiCode], projects: ['Projects', FiFolder],
-  experience: ['Experience', FiBriefcase], education: ['Education', FiBookOpen],
+  experience: ['Experience', FiBriefcase], education: ['Education', FiBookOpen], extracurricular: ['Activities', FiUser],
   services: ['Services', FiLayers], achievements: ['Achievements', FiHome], messages: ['Messages', FiMail]
 };
 
@@ -115,10 +116,13 @@ export default function Admin() {
     }
     try {
       setLoading(true);
-      const keyId = edit?.id || edit?.title || edit?.name || 'new';
-      await saveLocalImage(type, keyId, field, file);
-      setEdit(current => ({ ...current, [field]: current?.[field] || '/local-upload.png' }));
-      setNote('Image ready. Save changes to update the portfolio.');
+      const form = new FormData();
+      form.append('image', file);
+      const response = await fetch('/api/upload', { method: 'POST', body: form });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'Image upload failed.');
+      setEdit(current => ({ ...current, [field]: data.url }));
+      setNote('Image uploaded. Save changes to update the portfolio.');
     } catch (error) {
       setNote(error.message || 'Image upload failed.');
     } finally {
@@ -191,8 +195,9 @@ export default function Admin() {
             <div className="admin-editor-head"><div><small>{edit.id ? 'Editing' : 'Creating'}</small><h2>{edit.id ? 'Update item' : `New ${sectionTitle.toLowerCase()}`}</h2></div><button type="button" className="admin-icon-button" onClick={() => setEdit(null)} aria-label="Close editor"><FiX /></button></div>
             <div className="admin-form-grid">
               {fields.map(field => {
-                const textarea = ['description','intro','message'].includes(field);
+                const textarea = ['description','intro','about','message'].includes(field);
                 const category = field === 'category';
+                const educationLevel = field === 'level';
                 const order = field === 'order';
                 const imageField = field === 'photo' || field === 'image';
                 const resumeField = field === 'resume';
@@ -220,13 +225,17 @@ export default function Admin() {
                     </div>
                   ) : imageField ? (
                     <div className="admin-image-field">
-                      {(localPreview || edit[field]) && <div className="admin-image-preview"><img src={localPreview || edit[field]} alt="Image preview" /></div>}
+                      {(localPreview || edit[field]) && <div className="admin-image-preview"><img src={edit[field] && !edit[field].startsWith('/local-upload') ? edit[field] : localPreview || edit[field]} alt="Image preview" /></div>}
                       <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={e => uploadImage(field, e.target.files?.[0])} />
                       <input type="url" placeholder="Or paste an HTTPS image URL" value={edit[field]?.startsWith('/local-upload') ? '' : edit[field] || ''} onChange={e => setEdit({ ...edit, [field]: e.target.value })} />
                     </div>
                   ) : category ? (
                     <select value={edit[field] || ''} onChange={e => setEdit({ ...edit, [field]: e.target.value })}>
                       <option value="">Select category</option><option>Full-Stack</option><option>Shopify</option><option>Squarespace</option>
+                    </select>
+                  ) : educationLevel ? (
+                    <select value={edit[field] || ''} onChange={e => setEdit({ ...edit, [field]: e.target.value })}>
+                      <option value="">Choose education type</option><option value="Course">Course / Certificate</option><option value="College">College</option><option value="University">University</option>
                     </select>
                   ) : textarea ? (
                     <textarea rows="5" value={edit[field] || ''} onChange={e => setEdit({ ...edit, [field]: e.target.value })} />
@@ -249,7 +258,7 @@ export default function Admin() {
                     <div className="admin-item-icon"><SectionIcon /></div>
                     <div className="admin-item-copy">
                       <b>{item.title || item.name || item.email || 'Untitled item'}</b>
-                      <p>{item.company || item.category || item.group || item.location || (type === 'messages' ? item.subject : '')}</p>
+                      <p>{item.company || item.organization || item.category || item.group || item.location || (type === 'messages' ? item.subject : '')}</p>
                       {(item.description || item.intro || item.message) && <small>{(item.description || item.intro || item.message).slice(0, 110)}{(item.description || item.intro || item.message).length > 110 ? '…' : ''}</small>}
                     </div>
                     {type !== 'messages' && <button type="button" className="admin-icon-button" onClick={() => setEdit(item)} aria-label="Edit item"><FiEdit3 /></button>}
