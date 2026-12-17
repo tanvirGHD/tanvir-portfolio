@@ -9,7 +9,7 @@ import { FiArrowRight, FiMinus, FiPlus } from 'react-icons/fi';
 export function Timeline({ items = [] }) {
   if (!items.length) return null;
   return (
-    <ol className="ledger">
+    <ol className="ledger resume-ledger">
       {items.map(item => (
         <li key={item.id || item.title} data-reveal>
           <span className="mono ledger-period">{item.period || ''}</span>

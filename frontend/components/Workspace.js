@@ -129,14 +129,16 @@ export default function Workspace({ d }) {
 
       {/* 05 — Experience */}
       <section id="experience" className="home-section" aria-label="Experience">
-        <SectionHead index="05" label="Background" title="Experience" />
-        <Timeline items={d.experience} />
-        <div className="stage-section">
+        <div className="resume-panel">
+          <SectionHead index="05" label="Background" title="Experience" />
+          <Timeline items={d.experience} />
+        </div>
+        <div className="stage-section resume-panel">
           <div className="stage-section-head" data-reveal><h3>Education</h3></div>
           <Timeline items={d.education} />
         </div>
         {d.extracurricular?.length > 0 && (
-          <div className="stage-section">
+          <div className="stage-section resume-panel">
             <div className="stage-section-head" data-reveal><h3>Activities</h3></div>
             <Timeline items={d.extracurricular} />
           </div>

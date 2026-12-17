@@ -40,18 +40,18 @@ export default async function Page() {
         )}
       </dl>
 
-      <section className="stage-section" aria-labelledby="experience-heading">
+      <section className="stage-section resume-panel" aria-labelledby="experience-heading">
         <div className="stage-section-head"><h2 id="experience-heading">Experience</h2></div>
         <Timeline items={d.experience} />
       </section>
 
-      <section className="stage-section" aria-labelledby="education-heading">
+      <section className="stage-section resume-panel" aria-labelledby="education-heading">
         <div className="stage-section-head"><h2 id="education-heading">Education</h2></div>
         <Timeline items={d.education} />
       </section>
 
       {d.extracurricular?.length > 0 && (
-        <section className="stage-section" aria-labelledby="activities-heading">
+        <section className="stage-section resume-panel" aria-labelledby="activities-heading">
           <div className="stage-section-head"><h2 id="activities-heading">Activities</h2></div>
           <Timeline items={d.extracurricular} />
         </section>
