@@ -1,24 +1,91 @@
 'use client';
 import { useState } from 'react';
-import { FiMail, FiMapPin, FiPhone } from 'react-icons/fi';
+import { FiArrowUpRight, FiCheck, FiCopy, FiSend } from 'react-icons/fi';
 
 export function Contact({ me }) {
   const [msg, setMsg] = useState('');
-  async function send(e) {
-    e.preventDefault(); const form = e.target; setMsg('Sending…');
-    const r = await fetch('/api/contact', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(form))) }).catch(() => null);
-    if (r?.ok) { form.reset(); setMsg('Message sent.'); } else setMsg('Not sent. Please email me directly.');
+  const [sending, setSending] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  async function send(event) {
+    event.preventDefault();
+    const form = event.target;
+    setSending(true);
+    setMsg('Sending…');
+    const response = await fetch('/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.fromEntries(new FormData(form)))
+    }).catch(() => null);
+    setSending(false);
+    if (response?.ok) { form.reset(); setMsg('Message sent — thank you. I will reply soon.'); }
+    else setMsg('Not sent. Please email me directly' + (me.email ? ` at ${me.email}.` : '.'));
   }
-  return <div className="split contact-layout">
-    <div className="contact-details">
-      {me.location && <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(me.location)}`} target="_blank" rel="noreferrer"><span><FiMapPin /></span><div><small>Location</small><b>{me.location}</b></div></a>}
-      {me.phone && <a href={'tel:' + me.phone}><span><FiPhone /></span><div><small>Phone</small><b>{me.phone}</b></div></a>}
-      {me.email && <a href={'mailto:' + me.email}><span><FiMail /></span><div><small>Email</small><b>{me.email}</b></div></a>}
+
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(me.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {}
+  }
+
+  return (
+    <div className="contact-layout">
+      <div className="contact-details">
+        {me.email && (
+          <div className="contact-row">
+            <span className="mono">Email</span>
+            <span className="email-copy">
+              <a href={`mailto:${me.email}`}>{me.email}</a>
+              <button type="button" onClick={copyEmail} aria-label="Copy email address">
+                {copied ? <FiCheck aria-hidden="true" /> : <FiCopy aria-hidden="true" />}
+              </button>
+              <span className="sr-only" role="status">{copied ? 'Email copied' : ''}</span>
+            </span>
+          </div>
+        )}
+        {me.phone && (
+          <div className="contact-row">
+            <span className="mono">Phone</span>
+            <a href={'tel:' + me.phone.replace(/\s/g, '')}>{me.phone}</a>
+          </div>
+        )}
+        {me.location && (
+          <div className="contact-row">
+            <span className="mono">Location</span>
+            <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(me.location)}`}
+              target="_blank" rel="noreferrer">
+              {me.location} <FiArrowUpRight aria-hidden="true" />
+            </a>
+          </div>
+        )}
+        <p className="contact-note">
+          Tell me what you are building — a store, a site, or a full product —
+          and where it needs to go next.
+        </p>
+      </div>
+
+      <form onSubmit={send} className="contact-form">
+        <div className="form-grid">
+          <label className="field">
+            <span>Your name</span>
+            <input name="name" placeholder="Your name" autoComplete="name" required />
+          </label>
+          <label className="field">
+            <span>Email address</span>
+            <input name="email" type="email" placeholder="you@example.com" autoComplete="email" required />
+          </label>
+        </div>
+        <label className="field">
+          <span>Project details</span>
+          <textarea name="message" rows="5" placeholder="Tell me about your project" required />
+        </label>
+        <button className="btn" type="submit" disabled={sending}>
+          <FiSend aria-hidden="true" /> {sending ? 'Sending…' : 'Send message'}
+        </button>
+        <p className="form-status" role="status" aria-live="polite">{msg}</p>
+      </form>
     </div>
-    <form onSubmit={send}>
-      <div className="form-grid"><input name="name" placeholder="Your name" aria-label="Your name" required /><input name="email" type="email" placeholder="Email address" aria-label="Email" required /></div>
-      <textarea name="message" rows="5" placeholder="Tell me about your project" aria-label="Message" required />
-      <button className="btn">Send message</button><p role="status">{msg}</p>
-    </form>
-  </div>;
+  );
 }

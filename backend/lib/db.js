@@ -4,12 +4,12 @@ import { MongoClient } from 'mongodb';
 import { seed } from './seed';
 export const TYPES = Object.keys(seed);
 let promise;
-async function db() {
+export async function database() {
   promise ||= new MongoClient(process.env.MONGODB_URI).connect().catch(e => { promise = null; throw e; });
   return (await promise).db();
 }
 export async function col() {
-  const d = await db(), c = d.collection('items');
+  const d = await database(), c = d.collection('items');
   // Remove the old role label from existing profile data.
   await c.updateMany(
     { type: 'profile', 'data.role': /^Team Lead,\s*/i },
@@ -32,6 +32,14 @@ export async function col() {
       { $set: { 'data.description': '7 months of focused learning and execution.\n\nThis achievement reflects dedication through daily practice, continuous debugging, and persistence across difficult phases. It strengthened my practical development workflow and confidence as a frontend developer.\n\nThe journey sharpened my technical and problem-solving skills, and continues to shape how I build better products.' } }
     );
     await meta.updateOne({ _id: 'achievement-copy-v1' }, { $setOnInsert: { _id: 'achievement-copy-v1' } }, { upsert: true });
+  }
+  // Blog arrived after the first seed: insert the seeded posts once on
+  // existing databases too (never resurrects posts deleted afterwards).
+  if (!(await meta.findOne({ _id: 'blog-v1' }))) {
+    if (await c.countDocuments({ type: 'blog' }) === 0) {
+      await c.insertMany(seed.blog.map((data, order) => ({ type: 'blog', data: { ...data, order: String(order + 1) } })));
+    }
+    await meta.updateOne({ _id: 'blog-v1' }, { $setOnInsert: { _id: 'blog-v1' } }, { upsert: true });
   }
   return c;
 }
