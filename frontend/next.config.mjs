@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 const frontendRoot = path.dirname(fileURLToPath(import.meta.url));
 
 export default {
-  outputFileTracingRoot: frontendRoot,
+  outputFileTracingRoot: path.join(frontendRoot, '..'),
   distDir: process.env.NODE_ENV === 'development' ? '.next-dev' : '.next',
   devIndicators: false,
   images: { remotePatterns: [{ protocol: 'https', hostname: '**' }] },
